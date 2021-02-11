@@ -27,13 +27,13 @@ coca gen_model(sys.user_info) -> models::sys::UserInfo
 #[derive(Clone, Debug, CocaModel)]
 pub Struct UserInfo {
     #[field(maxlen=32, type=uuid32)]
-    id: String,
+    pub id: String,
     #[field(maxlen=20, type=name)]
-    name: String,
+    pub name: String,
     #[field(maxlen=13, type=mobile)]
-    mobile: String,
+    pub mobile: String,
     #[field(maxlen=30, type=email)]
-    email: String,
+    pub email: String,
 }
 ```
 

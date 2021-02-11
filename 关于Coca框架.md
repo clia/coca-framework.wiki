@@ -15,6 +15,11 @@ CREATE TABLE sys.user_info (
     mobile varchar(13),
     email varchar(30)
 );
+COMMENT ON COLUMN sys.user_info IS 'desc=用户信息';
+COMMENT ON COLUMN sys.user_info.id IS 'desc=用户ID; type=uuid32';
+COMMENT ON COLUMN sys.user_info.name IS 'desc=用户名称; type=name';
+COMMENT ON COLUMN sys.user_info.mobile IS 'desc=用户手机号; type=mobile';
+COMMENT ON COLUMN sys.user_info.email IS 'desc=用户邮箱; type=email';
 ```
 
 执行命令生成模型：
@@ -24,26 +29,40 @@ coca gen_model(sys.user_info) -> models::sys::UserInfo
 
 生成如下Rust模型：
 ```rust
-#[derive(Clone, Debug, CocaModel)]
+#[derive(Clone, Debug)]
+#[model(desc=用户信息, table=sys.user_info)]
 pub Struct UserInfo {
-    #[field(maxlen=32, type=uuid32)]
+    #[field(desc=用户ID, column=id, maxlen=32, type=uuid32)]
     pub id: String,
-    #[field(maxlen=20, type=name)]
+    #[field(desc=用户名称, column=name, maxlen=20, type=name)]
     pub name: String,
-    #[field(maxlen=13, type=mobile)]
+    #[field(desc=用户手机号, column=mobile, maxlen=13, type=mobile)]
     pub mobile: String,
-    #[field(maxlen=30, type=email)]
+    #[field(desc=用户邮箱, column=email, maxlen=30, type=email)]
     pub email: String,
 }
 ```
 
 现在创建一个更改手机号的Rust函数：
 ```rust
-use coca::context::Context;
-use coca::error::Error;
 use models::sys::UserInfo;
 
 #[coca_fn]
-pub fn modify_user_mobile(context: Context, user_id: String, new_mobile: String) -> Result<UserInfo, Error> {
+pub fn modify_user_mobile(ctx: coca::Context, user_id: String, new_mobile: String) -> Result<UserInfo, coca::Error> {
+    // 第一批校验
+    coca::assert![
+        field(user_id, UserInfo::id) => (1001, "参数（用户ID）格式错误"),
+        field(new_mobile, UserInfo::mobile) => (1001, "参数（新手机号）格式错误"),
+    ];
+    // 第二批校验
+    coca::assert_eq!((ctx.user_id, user_id) => (1002, "无权限操作"));
+    // 第三批校验
+    coca::assert_data_exists!((UserInfo, user_id) => (1003, "用户不存在"));
+
+    // 更新数据
+    coca::update_data!((UserInfo, user_id, (new_mobile -> mobile)) => (1004, "更新数据出错"))
+
+    // 返回结果
+    Ok(coca::get_data!((UserInfo, user_id) => (1005, "查询数据出错")))
 }
 ```

@@ -72,3 +72,10 @@ pub async fn modify_user_mobile(ctx: coca::Context, user_id: String, new_mobile:
     Ok(coca::get_data!((UserInfo, user_id) => (1004, "查询数据出错")))
 }
 ```
+
+### 技术细节
+
+* 后端：Rust + PostgreSQL + Redis + TensorFlow，前端：Flutter + Rust；
+* 操作系统层级的跨语言通信；
+* 后端用`Rust`实现`Coca`进程；
+* Coca、Redis和TensorFlow全部作为子进程运行于PostgreSQL之内；

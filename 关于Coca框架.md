@@ -12,8 +12,8 @@ Coca框架是一个全栈的App开发框架，快速开发、快速运行、快�
 CREATE TABLE sys.user_info (
     id varchar(32) PRIMARY KEY,
     name varchar(20) NOT NULL,
-    mobile varchar(13),
-    email varchar(30)
+    mobile varchar(13) NOT NULL DEFAULT '',
+    email varchar(30) NOT NULL DEFAULT ''
 );
 COMMENT ON COLUMN sys.user_info IS 'desc=用户信息';
 COMMENT ON COLUMN sys.user_info.id IS 'desc=用户ID; type=uuid32';
@@ -51,8 +51,10 @@ pub struct UserInfo {
 ```rust
 use models::sys::UserInfo;
 
-#[coca_fn]
-pub fn modify_user_mobile(ctx: coca::Context, user_id: String, new_mobile: String) -> Result<UserInfo, coca::Error> {
+#[coca_fn(desc="修改用户的手机号，需要用户自己进行修改")]
+#[param(name=user_id, desc="要修改的用户ID")]
+#[param(name=new_mobile, desc="新手机号")]
+pub async fn modify_user_mobile(ctx: coca::Context, user_id: String, new_mobile: String) -> Result<UserInfo, coca::Error> {
     // 第一批校验
     coca::assert![
         field(user_id, UserInfo::id) => (1001, "参数（用户ID）格式错误"),
@@ -67,6 +69,6 @@ pub fn modify_user_mobile(ctx: coca::Context, user_id: String, new_mobile: Strin
     coca::update_data!((UserInfo, user_id, (new_mobile -> mobile)) => (1004, "更新数据出错"))
 
     // 返回结果
-    Ok(coca::get_data!((UserInfo, user_id) => (1005, "查询数据出错")))
+    Ok(coca::get_data!((UserInfo, user_id) => (1004, "查询数据出错")))
 }
 ```

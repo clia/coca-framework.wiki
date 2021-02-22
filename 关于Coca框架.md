@@ -33,7 +33,7 @@ coca gen_model(sys.user_info) -> models::sys::UserInfo
 #[model(desc=用户信息, table=sys.user_info)]
 pub struct UserInfo {
 
-    #[field(desc=用户ID, column=id, maxlen=32, type=uuid32)]
+    #[field(desc=用户ID, column=id, maxlen=32, type=uuid32, pk=true)]
     pub id: String,
 
     #[field(desc=用户名称, column=name, maxlen=20, type=name)]

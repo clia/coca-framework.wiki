@@ -79,3 +79,4 @@ pub async fn modify_user_mobile(ctx: coca::Context, user_id: String, new_mobile:
 * 操作系统层级的跨语言通信；
 * 后端用`Rust`实现`Coca`进程；
 * Coca、Redis和TensorFlow全部作为子进程运行于PostgreSQL之内；
+* 基于预写日志的前后端数据同步；
